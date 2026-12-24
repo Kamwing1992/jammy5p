@@ -1,0 +1,106 @@
+name: Build Armbian Orange Pi 5 Plus (Jammy)
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_branch:
+        description: "内核分支（vendor=6.1 硬件加速/NPU最稳；current=主线稳定版）"
+        required: true
+        default: "vendor"
+        type: choice
+        options:
+          - vendor
+          - current
+          - edge
+      ui:
+        description: "系统形态（minimal=极简CLI，server=标准CLI，其余为桌面版）"
+        required: true
+        default: "server"
+        type: choice
+        options:
+          - minimal
+          - server
+          - xfce
+          - gnome
+          - kde-plasma
+      build_ref:
+        description: "armbian/build 版本（main 已移除 jammy，默认锁定在移除前的 tag）"
+        required: true
+        default: "v26.11.0-trunk.102"
+        type: string
+      release_tag:
+        description: "自定义 Release Tag（留空则自动按运行编号生成）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-orangepi5-plus-jammy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout user repo (for userpatches)
+        uses: actions/checkout@v4
+        with:
+          path: custom
+
+      - name: Free disk space (keep swap)
+        uses: descriptinc/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: false
+
+      - name: Fix QEMU apt ENOMEM
+        run: sudo sysctl -w vm.overcommit_memory=1
+
+      - name: Checkout armbian/build (Jammy-compatible tag)
+        uses: actions/checkout@v4
+        with:
+          repository: armbian/build
+          ref: ${{ inputs.build_ref }}
+          fetch-depth: 1
+          path: build
+
+      - name: Copy userpatches if present
+        run: |
+          mkdir -p build/userpatches
+          if [ -d custom/userpatches ]; then
+            rsync -av custom/userpatches/. build/userpatches/
+          fi
+
+      - name: Build Armbian Jammy image for Orange Pi 5 Plus
+        working-directory: build
+        run: |
+          UI_ARGS="BUILD_MINIMAL=no BUILD_DESKTOP=no"
+          if [ "${{ inputs.ui }}" = "minimal" ]; then
+            UI_ARGS="BUILD_MINIMAL=yes BUILD_DESKTOP=no"
+          elif [ "${{ inputs.ui }}" != "server" ]; then
+            UI_ARGS="BUILD_MINIMAL=no BUILD_DESKTOP=yes DESKTOP_ENVIRONMENT=${{ inputs.ui }} DESKTOP_ENVIRONMENT_CONFIG_NAME=config_base"
+          fi
+
+          ./compile.sh build \
+            BOARD=orangepi5-plus \
+            BRANCH=${{ inputs.kernel_branch }} \
+            RELEASE=jammy \
+            $UI_ARGS \
+            KERNEL_CONFIGURE=no \
+            EXPERT=yes \
+            COMPRESS_OUTPUTIMAGE=sha,img,xz \
+            SHARE_LOG=yes
+
+      - name: Publish image to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag != '' && inputs.release_tag || format('orangepi5-plus-jammy-{0}-{1}-r{2}', inputs.kernel_branch, inputs.ui, github.run_number) }}
+          name: "Armbian OrangePi 5 Plus Jammy (${{ inputs.kernel_branch }} / ${{ inputs.ui }})"
+          files: |
+            build/output/images/*.img.xz
+            build/output/images/*.img.xz.sha
