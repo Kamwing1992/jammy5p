@@ -61,6 +61,11 @@ jobs:
       - name: Fix QEMU apt ENOMEM
         run: sudo sysctl -w vm.overcommit_memory=1
 
+      - name: Set up QEMU (enable arm64 binfmt)
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64,arm
+
       - name: Checkout armbian/build (Jammy-compatible tag)
         uses: actions/checkout@v4
         with:
