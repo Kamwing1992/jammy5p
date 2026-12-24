@@ -6,6 +6,17 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends locales fonts-noto-cjk
 
+apt-get update
+apt-get install -y --no-install-recommends \
+  locales fonts-noto-cjk \
+  xorg dbus-x11 \
+  xfce4 xfce4-terminal xfce4-goodies lightdm lightdm-gtk-greeter \
+  thunar thunar-archive-plugin xarchiver \
+  mousepad ristretto xfce4-screenshooter xfce4-taskmanager \
+  network-manager-gnome pavucontrol pulseaudio \
+  vlc falkon \
+  tigervnc-standalone-server
+
 # 启用英文 UTF-8 与中文 UTF-8 / GBK 字符集
 sed -i -E 's/^# *(en_US\.UTF-8|zh_CN\.UTF-8|zh_CN\.GBK)/\1/' /etc/locale.gen
 locale-gen
