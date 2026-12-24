@@ -83,7 +83,7 @@ jobs:
           if [ "${{ inputs.ui }}" = "minimal" ]; then
             UI_ARGS="BUILD_MINIMAL=yes BUILD_DESKTOP=no"
           elif [ "${{ inputs.ui }}" != "server" ]; then
-            UI_ARGS="BUILD_MINIMAL=no BUILD_DESKTOP=yes DESKTOP_ENVIRONMENT=${{ inputs.ui }} DESKTOP_ENVIRONMENT_CONFIG_NAME=config_base"
+            UI_ARGS="BUILD_MINIMAL=no BUILD_DESKTOP=yes DESKTOP_ENVIRONMENT=${{ inputs.ui }} DESKTOP_ENVIRONMENT_CONFIG_NAME=config_base DESKTOP_TIER=mid"
           fi
 
           ./compile.sh build \
