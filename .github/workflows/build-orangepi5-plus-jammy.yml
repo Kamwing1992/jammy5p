@@ -86,6 +86,11 @@ jobs:
           rm -f build/patch/kernel/rk35xx-vendor-6.1/001-hid-sony.patch \
                 build/patch/kernel/rk35xx-vendor-6.1/bluetooth-hci-quirk-v6.1-v6.15.patch
 
+      - name: Pin armbian-configng to Oct 2026 commit (Jammy compatible)
+        run: |
+          sed -i 's|fetch_from_repo "https://github.com/armbian/configng" "armbian-configng" "branch:main"|fetch_from_repo "https://github.com/armbian/configng" "armbian-configng" "commit:807c024e1032d10612f2efb3566e40ee73656cda"|' \
+            build/lib/functions/configuration/config-desktop.sh
+
       - name: Build Armbian Jammy image for Orange Pi 5 Plus
         working-directory: build
         run: |
