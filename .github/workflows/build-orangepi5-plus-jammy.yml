@@ -47,16 +47,11 @@ jobs:
         with:
           path: custom
 
-      - name: Free disk space (keep swap)
-        uses: descriptinc/free-disk-space@main
-        with:
-          tool-cache: true
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: true
-          docker-images: true
-          swap-storage: false
+      - name: Free disk space (ARM64 safe)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker image prune -af || true
+          df -h
 
       - name: Fix QEMU apt ENOMEM
         run: sudo sysctl -w vm.overcommit_memory=1
