@@ -13,6 +13,15 @@ locale-gen
 # 默认系统语言保持英文，同时完整支持 zh_CN 中文解析
 update-locale LANG=zh_CN.UTF-8 LANGUAGE=zh_CN:en
 
+#  强制 GNOME / GDM3 使用 X11（禁用 Wayland）
+if [ -f /etc/gdm3/custom.conf ]; then
+  if grep -q "^#\?WaylandEnable=" /etc/gdm3/custom.conf; then
+    sed -i 's/^#\?WaylandEnable=.*/WaylandEnable=false/' /etc/gdm3/custom.conf
+  else
+    sed -i '/^\[daemon\]/a WaylandEnable=false' /etc/gdm3/custom.conf
+  fi
+fi
+
 # 清理 apt 缓存，避免 Armbian 后续 hook 报目录非空警告
 apt-get clean
 rm -rf /var/lib/apt/lists/*
