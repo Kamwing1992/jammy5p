@@ -81,6 +81,11 @@ jobs:
           sed -i 's|fetch_from_repo "https://github.com/armbian/configng" "armbian-configng" "branch:main"|fetch_from_repo "https://github.com/armbian/configng" "armbian-configng" "commit:807c024e1032d10612f2efb3566e40ee73656cda"|' \
             build/lib/functions/configuration/config-desktop.sh
 
+      - name: Use Debian Salsa mirror for mmdebstrap
+        run: |
+          sed -i 's|fetch_from_repo "https://gitlab.mister-muffin.de/josch/mmdebstrap" "${debootstrap_name}" "${mmdebstrap_branch}"|fetch_from_repo "https://salsa.debian.org/debian/mmdebstrap" "${debootstrap_name}" "branch:master"|' \
+            build/lib/functions/rootfs/rootfs-create.sh
+
       - name: Build Armbian Jammy image for Orange Pi 5 Plus
         working-directory: build
         run: |
